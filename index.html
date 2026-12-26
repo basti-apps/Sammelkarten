@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e3262f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sammelkarten">
+<title>Topps Bundesliga 2026/27 Sammlung</title>
+<meta name="claude:search" content="Sammel-App für die Topps Bundesliga 2026/27 Flagship-Karten. Für jede der 540 Karten zählt man mit Plus- und Minus-Knöpfen, wie oft man sie hat; Zeilen sind rot (fehlt), gelb (einmal) oder grün (doppelt). Mit Suche, Filtern nach Serie und Status und Fortschrittsanzeige – eine Checkliste bzw. Sammelalbum-Tracker für Fußball-Sammelkarten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ee,#0f1215);--panel:light-dark(#ffffff,#181c21);--ink:light-dark(#15181c,#eef0f2);--mute:light-dark(#5d646c,#9aa3ad);--line:light-dark(#dedad4,#262b31);--red:#e3262f;--miss:light-dark(#fbe3e3,#3a1a1c);--missb:light-dark(#e8a9a9,#6e2a2e);--one:light-dark(#fff3c4,#3a3216);--oneb:light-dark(#e6cf6e,#7a6524);--two:light-dark(#d9f2dc,#163222);--twob:light-dark(#8fcf98,#2f6b42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff;padding:calc(22px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 18px calc(16px + env(safe-area-inset-left))}
+.wrap{max-width:1000px;margin:0 auto}
+header h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.02;font-weight:800}
+header p{margin:4px 0 14px;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{background:rgba(0,0,0,.18);border-radius:12px;padding:10px 12px}
+.stat .big{font-size:clamp(26px,5vw,38px);font-weight:800;line-height:1}
+.stat small{display:block;font-size:13px;opacity:.9}
+.bar{height:10px;background:rgba(0,0,0,.25);border-radius:6px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:6px;transition:width .4s}
+#status{font-size:13px;margin-top:8px;min-height:18px}
+#codeBtn{margin-top:6px;height:34px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:8px;padding:0 12px;font-size:13px;cursor:pointer}
+#codeDlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:20;padding:16px}
+#codeDlg[hidden]{display:none}
+#codeDlg form{background:var(--panel);color:var(--ink);border-radius:16px;padding:20px;max-width:380px;width:100%}
+#codeDlg h2{margin:0 0 6px;font-size:26px}
+#codeDlg p{margin:0 0 12px;color:var(--mute);font-size:15px}
+#codeIn{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:18px;background:var(--bg)}
+#codeDlg .btns{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+#codeDlg button{height:44px;border-radius:10px;padding:0 16px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--panel)}
+#codeDlg button[type=submit]{background:var(--red);color:#fff;border-color:var(--red)}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header><div class="wrap">
+<h1>Topps Bundesliga 2026/27</h1>
+<p>Flagship-Sammlung · 540 Karten</p>
+<div class="stats">
+<div class="stat"><span class="big" id="sHave">–</span><small>vorhanden</small></div>
+<div class="stat"><span class="big" id="sMiss">–</span><small>fehlen noch</small></div>
+<div class="stat"><span class="big" id="sDup">–</span><small>doppelte</small></div>
+<div class="stat"><span class="big" id="sPct">–</span><small>komplett</small></div>
+</div>
+<div class="bar"><i id="pbar"></i></div>
+<div id="status">Lade Sammlung …</div>
+<button id="codeBtn" type="button">Sammel-Code</button>
+</div></header>
+<style>
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#q{flex:1 1 240px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 14px;font-size:16px}
+#serie{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 10px;font-size:16px;flex:0 1 230px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+<div class="tools"><div class="wrap">
+<input id="q" type="search" placeholder="Spieler, Nummer oder Verein suchen" autocomplete="off" aria-label="Suche">
+<select id="serie" aria-label="Serie"><option value="">Alle Serien</option></select>
+<div class="chips" role="group" aria-label="Status">
+<button class="chip" data-f="all" aria-pressed="true">Alle</button>
+<button class="chip" data-f="miss" aria-pressed="false">Fehlen</button>
+<button class="chip" data-f="one" aria-pressed="false">1×</button>
+<button class="chip" data-f="dup" aria-pressed="false">Doppelt</button>
+</div>
+</div></div>
+<style>
+main{padding:8px 16px 90px}
+.grp h2{font-size:24px;margin:22px 0 8px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.grp h2 span{font-family:Barlow,sans-serif;font-size:14px;color:var(--mute);font-weight:500}
+.row{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;margin-bottom:6px;border-radius:12px;border:1px solid var(--missb);background:var(--miss)}
+.row.one{background:var(--one);border-color:var(--oneb)}
+.row.two{background:var(--two);border-color:var(--twob)}
+.nr{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:18px;width:62px;flex:none}
+.who{flex:1}
+.who b{display:block;font-weight:600;line-height:1.2}
+.who small{color:var(--mute);font-size:13px}
+.rc{display:inline-block;font-size:11px;font-weight:700;background:var(--red);color:#fff;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px}
+.ctr{display:flex;align-items:center;gap:4px;flex:none}
+.ctr button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:26px;font-weight:600;line-height:1;cursor:pointer;touch-action:manipulation}
+.ctr button.plus{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctr button:disabled{opacity:.35;cursor:default}
+.n{width:40px;text-align:center;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:26px}
+.empty{color:var(--mute);text-align:center;padding:40px 0}
+@media(max-width:480px){.nr{width:48px;font-size:16px}.ctr button{width:44px;height:44px}}
+</style>
+<main><div class="wrap" id="list"></div><p class="empty" id="none" hidden>Keine Karte passt zu Suche und Filter.</p></main>
+<style>
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;transition:transform .25s;max-width:calc(100% - 32px);z-index:9}
+#toast.on{transform:translateX(-50%) translateY(0)}
+#toast button{height:40px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:600;padding:0 14px;cursor:pointer}
+</style>
+<div id="codeDlg" hidden><form id="codeForm"><h2 id="codeTitle">Sammel-Code</h2><p id="codeMsg"></p><input id="codeIn" type="password" autocomplete="off" aria-label="Sammel-Code"><div class="btns"><button type="button" id="codeLater">Später</button><button type="submit">OK</button></div></form></div>
+<div id="toast" role="status"><span id="tmsg"></span><button id="undo">Rückgängig</button></div>
+<script type="application/json" id="data">
+{"series":["BL Veterans and Rookies","Future Stars","BL2 Veterans and Rookies","League Leaders","Global Gladiators","Beast Mode","Matchwinner","Stars of the Bundesliga","Chrome Icons","Golden Spektrum","Vision (Value Boxes)","On Fire (Tins)","Black Edge (Hobby)","Home Pitch","Prime Time","Tifo","Kinetic","Diamond Rookies","Ultra Beast Mode","Limited Edition (Power/Eco Packs)","All Kings"],"cards":[["1","Chrislain Matsima","FCA","D",0,0],["2","Mert Kömür","FCA","M",0,0],["3","Alexis Claude-Maurice","FCA","M",0,0],["4","Marius Wolf","FCA","D",0,0],["5","Fabian Rieder","FCA","M",0,0],["6","Noahkai Banks","FCA","D",0,0],["7","Anton Kade","FCA","F",1,0],["8","Leopold Querfeld","FCU","D",0,0],["9","Tom Rothe","FCU","D",0,0],["10","Ilyas Ansah","FCU","F",0,0],["11","Oliver Burke","FCU","F",0,0],["12","Andrej Ilić","FCU","F",0,0],["13","Josip Juranović","FCU","D",0,0],["14","Woo-yeong Jeong","FCU","M",0,0],["15","Romano Schmid","SVW","M",0,0],["16","Mitchell Weiser","SVW","D",0,0],["17","Salim Musah","SVW","F",1,0],["18","Keke Topp","SVW","F",0,0],["19","Karim Coulibaly","SVW","D",0,0],["20","Samuel Mbangula","SVW","F",0,0],["21","Mick Schmetgens","SVW","D",1,0],["22","Jens Stage","SVW","M",0,0],["23","Mathis Albert","BVB","F",1,0],["24","Nico Schlotterbeck","BVB","D",0,0],["25","Jobe Bellingham","BVB","M",0,0],["26","Kauã Prates","BVB","D",1,0],["27","Serhou Guirassy","BVB","F",0,0],["28","Justin Lerma","BVB","M",1,0],["29","Luca Reggiani","BVB","D",1,0],["30","Samuele Inácio","BVB","F",1,0],["31","Felix Nmecha","BVB","M",0,0],["32","Maximilian Beier","BVB","F",0,0],["33","Lasse Günther","ELV","D",0,0],["34","Lukas Pinckert","ELV","D",1,0],["35","Lukas Petkov","ELV","M",1,0],["36","David Mokwa","ELV","F",1,0],["37","Francis Onyeka","ELV","M",1,0],["38","Ritsu Doan","SGE","F",0,0],["39","Oscar Højlund","SGE","M",0,0],["40","Younes Ebnoutalib","SGE","F",0,0],["41","Can Uzun","SGE","M",0,0],["42","Jonathan Burkardt","SGE","F",0,0],["43","Keita Kosugi","SGE","D",1,0],["44","Jean-Mattéo Bahoya","SGE","F",0,0],["45","Matthias Ginter","SCF","D",0,0],["46","Vincenzo Grifo","SCF","M",0,0],["47","Derry Scherhant","SCF","F",0,0],["48","Bruno Ogbus","SCF","D",0,0],["49","Cyriaque Irié","SCF","F",0,0],["50","Yuito Suzuki","SCF","M",0,0],["51","Niklas Beste","SCF","M",0,0],["52","Philipp Lienhart","SCF","D",0,0],["53","Patrick Osterhage","SCF","M",0,0],["54","Jordy Makengo","SCF","D",0,0],["55","Otto Stange","HSV","F",1,0],["56","Sambi Lokonga","HSV","M",0,0],["57","Nicolas Capaldo","HSV","M",0,0],["58","Nicolai Remberg","HSV","M",0,0],["59","Rayan Philippe","HSV","F",0,0],["60","Warmed Omari","HSV","D",0,0],["61","Kofi Amoako","HSV","M",1,0],["62","Yannick Eduardo","TSG","F",1,0],["63","Fisnik Asllani","TSG","F",0,0],["64","Adam Hložek","TSG","F",0,0],["65","Wouter Burger","TSG","M",0,0],["66","Andrej Kramarić","TSG","F",0,0],["67","Leon Avdullahu","TSG","M",0,0],["68","Vladimír Coufal","TSG","D",0,0],["69","Alessandro Vogt","TSG","F",1,0],["70","Saïd El Mala","KOE","F",0,0],["71","Rav van den Berg","KOE","D",0,0],["72","Ragnar Ache","KOE","F",0,0],["73","Ísak Jóhannesson","KOE","M",0,0],["74","Timo Hübers","KOE","D",0,0],["75","Jan Thielmann","KOE","M",0,0],["76","Youssoupha Niang","KOE","F",1,0],["77","Nicolas Seiwald","RBL","M",0,0],["78","Ayodele Thomas","RBL","F",1,0],["79","Samba Konaté","RBL","F",1,0],["80","Christoph Baumgartner","RBL","M",0,0],["81","Assan Ouédraogo","RBL","M",0,0],["82","Antonio Nusa","RBL","M",0,0],["83","Yan Diomande","RBL","F",0,0],["84","Rômulo Cardoso","RBL","F",0,0],["85","Abdoul Koné","RBL","D",1,0],["86","Rocco Reitz","RBL","M",0,0],["87","Conrad Harder","RBL","F",0,0],["88","David Raum","RBL","D",0,0],["89","Kennet Eichhorn","B04","M",1,0],["90","Montrell Culbreath","B04","F",1,0],["91","Robert Andrich","B04","M",0,0],["92","Axel Tape","B04","D",0,0],["93","Ernest Poku","B04","F",0,0],["94","Malik Tillman","B04","M",0,0],["95","Ibrahim Maza","B04","M",0,0],["96","Exequiel Palacios","B04","M",0,0],["97","Christian Kofane","B04","F",0,0],["98","Edmond Tapsoba","B04","D",0,0],["99","Kaishu Sano","M05","M",0,0],["100","Nadiem Amiri","M05","M",0,0],["101","Eric Martel","M05","M",0,0],["102","Lennard Maloney","M05","M",0,0],["103","Jae-Sung Lee","M05","M",0,0],["104","Kacper Potulski","M05","D",0,0],["105","Phillip Tietz","M05","F",0,0],["106","Kevin Stöger","BMG","M",0,0],["107","Hugo Bolin","BMG","M",1,0],["108","Wael Mohya","BMG","M",0,0],["109","Tim Kleindienst","BMG","F",0,0],["110","Iaia Manco Danfa","BMG","F",1,0],["111","Franck Honorat","BMG","M",0,0],["112","Shuto Machino","BMG","F",0,0],["113","Robin Hack","BMG","F",0,0],["114","Cassiano Kiala","FCB","D",1,0],["115","Jonathan Tah","FCB","D",0,0],["116","Maycon Cardozo","FCB","F",1,0],["117","Michael Olise","FCB","F",0,0],["118","Jamal Musiala","FCB","M",0,0],["119","Lennart Karl","FCB","M",0,0],["120","Luis Díaz","FCB","F",0,0],["121","Harry Kane","FCB","F",0,0],["122","Joshua Kimmich","FCB","M",0,0],["123","Tom Bischof","FCB","M",0,0],["124","Felix Götze","SCP","D",0,0],["125","Laurin Curda","SCP","M",0,0],["126","Luka Duric","SCP","M",1,0],["127","Santiago Castañeda","SCP","M",1,0],["128","Steffen Tigges","SCP","F",0,0],["129","Stefano Marino","SCP","F",1,0],["130","Mertcan Ayhan","S04","D",1,0],["131","Soufiane El-Faouzi","S04","M",1,0],["132","Adil Aouchiche","S04","M",0,0],["133","Dejan Ljubičić","S04","M",0,0],["134","Timo Becker","S04","D",0,0],["135","Kenan Karaman","S04","F",0,0],["136","Junior Adamu","S04","F",0,0],["137","Chema","VFB","M",0,0],["138","Angelo Stiller","VFB","M",0,0],["139","Finn Jeltsch","VFB","D",0,0],["140","Bilal El Khannouss","VFB","M",0,0],["141","Deniz Undav","VFB","F",0,0],["142","Jamie Leweling","VFB","F",0,0],["143","Dennis Seimen","VFB","G",1,0],["144","Josha Vagnoman","VFB","D",0,0],["145","Ezechiel Banzuzi","RBL","M",0,1],["146","Lennart Karl","FCB","M",0,1],["147","Yan Diomande","RBL","F",0,1],["148","Andrija Maksimović","RBL","M",0,1],["149","Saïd El Mala","KOE","F",0,1],["150","Fisnik Asllani","TSG","F",0,1],["151","Alexander Rössing-Lelesiit","HSV","F",0,1],["152","Jeanuël Belocian","B04","D",0,1],["153","Finn Jeltsch","VFB","D",0,1],["154","Wouter Burger","TSG","M",0,1],["155","Christian Kofane","B04","F",0,1],["156","Rômulo Cardoso","RBL","F",0,1],["157","Chema","VFB","M",0,1],["158","Noah Darvich","ELV","M",0,1],["159","Karim Coulibaly","SVW","D",0,1],["160","Paul Seguin","BSC","M",0,2],["161","Josip Brekalo","BSC","F",0,2],["162","Joel Grodowski","DSC","F",0,2],["163","Marius Wörl","DSC","M",1,2],["164","Maximilian Wittek","BOC","D",0,2],["165","Mats Pannewig","BOC","M",1,2],["166","Mehmet Aydin","EBS","D",0,2],["167","Max Marie","EBS","M",1,2],["168","Tolcay Ciğerci","FCE","M",0,2],["169","Erik Engelhardt","FCE","F",0,2],["170","Fabian Nürnberger","SVD","M",0,2],["171","Patric Pfeiffer","SVD","D",0,2],["172","Niklas Hauptmann","SGD","M",0,2],["173","Christoph Daferner","SGD","F",0,2],["174","Shinta Appelkamp","SGF","M",0,2],["175","Maximilian Dietz","SGF","D",1,2],["176","Hayate Matsuda","H96","M",1,2],["177","Benjamin Källman","H96","F",0,2],["178","Patrick Mainka","FCH","D",0,2],["179","Tim Siersleben","FCH","D",0,2],["180","Naatan Skyttä","FCK","F",0,2],["181","Mika Haas","FCK","D",1,2],["182","Rafael Pinto Pedrosa","KSC","D",1,2],["183","Marvin Wanitzek","KSC","M",0,2],["184","Alexander Bernhardsson","KSV","F",0,2],["185","Jonas Therkelsen","KSV","M",1,2],["186","Mateusz Zukowski","FCM","F",0,2],["187","Doyoung Yoon","FCM","F",0,2],["188","Julian Justvan","FCN","M",0,2],["189","Winners Osawe","FCN","M",1,2],["190","Jannik Müller","OSN","D",0,2],["191","Robin Meißner","OSN","F",0,2],["192","Jackson Irvine","STP","M",0,2],["193","Martijn Kaars","STP","F",0,2],["194","Aaron Zehnter","WOB","D",0,2],["195","Dzenan Pejcinovic","WOB","F",0,2],["196","2025/26 Champions","FCB","",0,3],["197","Harry Kane","FCB","F",0,3],["198","Michael Olise","FCB","F",0,3],["199","Gregor Kobel","BVB","G",0,3],["200","Yan Diomande","RBL","F",0,3],["GG-01","Dimitrios Giannoulis","FCA","D",0,4],["GG-02","Leopold Querfeld","FCU","D",0,4],["GG-03","Karim Coulibaly","SVW","D",0,4],["GG-04","Waldemar Anton","BVB","D",0,4],["GG-05","Jobe Bellingham","BVB","M",0,4],["GG-06","Arthur Theate","SGE","D",0,4],["GG-07","Ellyes Skhiri","SGE","M",0,4],["GG-08","Warmed Omari","HSV","D",0,4],["GG-09","Bakery Jatta","HSV","F",0,4],["GG-10","David Mokwa","ELV","F",1,4],["GG-11","Bernardo","TSG","D",0,4],["GG-12","Wouter Burger","TSG","M",0,4],["GG-13","Ísak Jóhannesson","KOE","M",0,4],["GG-14","Castello Lukeba","RBL","D",0,4],["GG-15","Willi Orbán","RBL","D",0,4],["GG-16","Edmond Tapsoba","B04","D",0,4],["GG-17","Exequiel Palacios","B04","M",0,4],["GG-18","Kaishu Sano","M05","M",0,4],["GG-19","Kevin Diks","BMG","D",0,4],["GG-20","Konrad Laimer","FCB","M",0,4],["GG-21","Dayot Upamecano","FCB","D",0,4],["GG-22","Adil Aouchiche","S04","M",0,4],["GG-23","Ramon Hendriks","VFB","D",0,4],["GG-24","Ermedin Demirović","VFB","F",0,4],["GG-25","Santiago Castañeda","SCP","M",1,4],["BM-01","Keven Schlotterbeck","FCA","D",0,5],["BM-02","Ilyas Ansah","FCU","F",0,5],["BM-03","Jens Stage","SVW","M",0,5],["BM-04","Ramy Bensebaini","BVB","D",0,5],["BM-05","Younes Ebnoutalib","SGE","F",0,5],["BM-06","Farès Chaïbi","SGE","M",0,5],["BM-07","Bruno Ogbus","SCF","D",0,5],["BM-08","Fabio Baldé","HSV","F",0,5],["BM-09","Lasse Günther","ELV","D",0,5],["BM-10","Robin Hranáč","TSG","D",0,5],["BM-11","Jan Thielmann","KOE","M",0,5],["BM-12","El Chadaille Bitshiabu","RBL","D",0,5],["BM-13","David Raum","RBL","D",0,5],["BM-14","Ezechiel Banzuzi","RBL","M",0,5],["BM-15","Tim Oermann","B04","D",1,5],["BM-16","Axel Tape","B04","D",0,5],["BM-17","Martin Terrier","B04","F",0,5],["BM-18","Shuto Machino","BMG","F",0,5],["BM-19","Josip Stanišić","FCB","D",0,5],["BM-20","Ismael Saibari","FCB","F",0,5],["BM-21","Lennart Karl","FCB","M",0,5],["BM-22","Nikola Katić","S04","D",0,5],["BM-23","Atakan Karazor","VFB","M",0,5],["BM-24","Noah Darvich","ELV","M",0,5],["BM-25","Mattes Hansen","SCP","D",1,5],["MW-01","Noahkai Banks","FCA","D",0,6],["MW-02","Robin Fellhauer","FCA","M",0,6],["MW-03","Livan Burcu","FCU","F",1,6],["MW-04","Marco Friedl","SVW","D",0,6],["MW-05","Senne Lynen","SVW","M",0,6],["MW-06","Gregor Kobel","BVB","G",0,6],["MW-07","Julian Ryerson","BVB","D",0,6],["MW-08","Serhou Guirassy","BVB","F",0,6],["MW-09","Kauã Santos","SGE","G",0,6],["MW-10","Oscar Højlund","SGE","M",0,6],["MW-11","Maximilian Eggestein","SCF","M",0,6],["MW-12","Matthias Ginter","SCF","D",0,6],["MW-13","Igor Matanović","SCF","F",0,6],["MW-14","Nicolai Remberg","HSV","M",0,6],["MW-15","Nicolas Capaldo","HSV","M",0,6],["MW-16","Lukas Petkov","ELV","M",1,6],["MW-17","Oliver Baumann","TSG","G",0,6],["MW-18","Adam Hložek","TSG","F",0,6],["MW-19","Jahmai Simpson-Pusey","KOE","D",0,6],["MW-20","Marius Bülter","KOE","F",0,6],["MW-21","Nicolas Seiwald","RBL","M",0,6],["MW-22","Antonio Nusa","RBL","M",0,6],["MW-23","Johan Bakayoko","RBL","F",0,6],["MW-24","Robert Andrich","B04","M",0,6],["MW-25","Malik Tillman","B04","M",0,6],["MW-26","Martin Terrier","B04","F",0,6],["MW-27","Jae-Sung Lee","M05","M",0,6],["MW-28","Anthony Caci","M05","D",0,6],["MW-29","Lukas Ullrich","BMG","D",0,6],["MW-30","Tim Kleindienst","BMG","F",0,6],["MW-31","Josip Stanišić","FCB","D",0,6],["MW-32","Aleksandar Pavlović","FCB","M",0,6],["MW-33","Luis Díaz","FCB","F",0,6],["MW-34","Soufiane El-Faouzi","S04","M",1,6],["MW-35","Dejan Ljubičić","S04","M",0,6],["MW-36","Jamie Leweling","VFB","F",0,6],["MW-37","Josha Vagnoman","VFB","D",0,6],["MW-38","Nikolas Nartey","VFB","M",0,6],["MW-39","Stefano Marino","SCP","F",1,6],["MW-40","Sebastian Klaas","SCP","M",1,6],["SB-01","Nico Schlotterbeck","BVB","D",0,7],["SB-02","Robin Koch","SGE","D",0,7],["SB-03","Can Uzun","SGE","M",0,7],["SB-04","Saïd El Mala","KOE","F",0,7],["SB-05","Yan Diomande","RBL","F",0,7],["SB-06","Nadiem Amiri","M05","M",0,7],["SB-07","Michael Olise","FCB","F",0,7],["SB-08","Deniz Undav","VFB","F",0,7],["SB-09","Ismael Saibari","FCB","F",0,7],["SB-10","Aleix García","B04","M",0,7],["CI-01","Chrislain Matsima","FCA","D",0,8],["CI-02","Derrick Köhn","FCU","D",0,8],["CI-03","Jens Stage","SVW","M",0,8],["CI-04","Carney Chukwuemeka","BVB","M",0,8],["CI-05","Ritsu Doan","SGE","F",0,8],["CI-06","Derry Scherhant","SCF","F",0,8],["CI-07","Miro Muheim","HSV","D",0,8],["CI-08","Manuel Neuer","FCB","G",0,8],["CI-09","Mats Rots","TSG","D",1,8],["CI-10","Ragnar Ache","KOE","F",0,8],["CI-11","Christoph Baumgartner","RBL","M",0,8],["CI-12","Eliesse Ben Seghir","B04","F",0,8],["CI-13","Kaishu Sano","M05","M",0,8],["CI-14","Tim Kleindienst","BMG","F",0,8],["CI-15","Jamal Musiala","FCB","M",0,8],["CI-16","Satoshi Tanaka","S04","M",0,8],["CI-17","Bilal El Khannouss","VFB","M",0,8],["CI-18","Kennedy Okpala","SCP","F",1,8],["CI-19","Lukas Podolski","KOE","F",0,8],["CI-20","Lincoln","S04","M",0,8],["GS-01","Alexis Claude-Maurice","FCA","M",0,9],["GS-02","Andrej Ilić","FCU","F",0,9],["GS-03","Marco Grüll","SVW","F",0,9],["GS-04","Mussa Kaba","BVB","M",1,9],["GS-05","Jonathan Burkardt","SGE","F",0,9],["GS-06","Rihito Yamamoto","SCF","M",0,9],["GS-07","Rayan Philippe","HSV","F",0,9],["GS-08","Tony Yeboah","SGE","F",0,9],["GS-09","Fisnik Asllani","TSG","F",0,9],["GS-10","Rav van den Berg","KOE","D",0,9],["GS-11","Antonio Nusa","RBL","M",0,9],["GS-12","Afonso Moreira","B04","F",0,9],["GS-13","Benedict Hollerbach","M05","F",0,9],["GS-14","Jens Castrop","BMG","M",0,9],["GS-15","Luis Díaz","FCB","F",0,9],["GS-16","Klaas-Jan Huntelaar","S04","F",0,9],["GS-17","Maximilian Mittelstädt","VFB","D",0,9],["GS-18","Laurin Curda","SCP","M",0,9],["GS-19","Dieter Müller","KOE","F",0,9],["GS-20","Erich Beer","BSC","M",0,9],["VS-01","Felix Nmecha","BVB","M",0,10],["VS-02","Jean-Mattéo Bahoya","SGE","F",0,10],["VS-03","Derry Scherhant","SCF","F",0,10],["VS-04","Otto Stange","HSV","F",1,10],["VS-05","Yannick Eduardo","TSG","F",1,10],["VS-06","Christian Kofane","B04","F",0,10],["VS-07","Lennart Karl","FCB","M",0,10],["VS-08","Chema","VFB","M",0,10],["VS-09","Tidiam Gomis","RBL","F",0,10],["VS-10","Phillip Tietz","M05","F",0,10],["OF-01","Justin Njinmah","SVW","F",0,11],["OF-02","Carney Chukwuemeka","BVB","M",0,11],["OF-03","Farès Chaïbi","SGE","M",0,11],["OF-04","Kofi Amoako","HSV","M",1,11],["OF-05","Andrej Kramarić","TSG","F",0,11],["OF-06","Ísak Jóhannesson","KOE","M",0,11],["OF-07","Rômulo Cardoso","RBL","F",0,11],["OF-08","Ibrahim Maza","B04","M",0,11],["OF-09","Nadiem Amiri","M05","M",0,11],["OF-10","Giovanni Reyna","BMG","M",0,11],["OF-11","Joshua Kimmich","FCB","M",0,11],["OF-12","Julian Ryerson","BVB","D",0,11],["OF-13","Angelo Stiller","VFB","M",0,11],["OF-14","Philipp Lienhart","SCF","D",0,11],["OF-15","Fabian Rieder","FCA","M",0,11],["OF-16","Aljoscha Kemlein","FCU","M",0,11],["OF-17","Niklas Beste","SCF","M",0,11],["OF-18","Dejan Ljubičić","S04","M",0,11],["OF-19","Steffen Tigges","SCP","F",0,11],["OF-20","Benjamin Henrichs","RBL","D",0,11],["BE-01","Anton Kade","FCA","F",1,12],["BE-02","Mert Kömür","FCA","M",0,12],["BE-03","Leopold Querfeld","FCU","D",0,12],["BE-04","Ilyas Ansah","FCU","F",0,12],["BE-05","Salim Musah","SVW","F",1,12],["BE-06","Samuel Mbangula","SVW","F",0,12],["BE-07","Felix Nmecha","BVB","M",0,12],["BE-08","Jobe Bellingham","BVB","M",0,12],["BE-09","Joane Gadou","BVB","D",0,12],["BE-10","Keita Kosugi","SGE","D",1,12],["BE-11","Ayoube Amaimouni-Echghouyab","SGE","F",0,12],["BE-12","Yuito Suzuki","SCF","M",0,12],["BE-13","Cyriaque Irié","SCF","F",0,12],["BE-14","Sambi Lokonga","HSV","M",0,12],["BE-15","Otto Stange","HSV","F",1,12],["BE-16","Fredi Bobic","VFB","F",0,12],["BE-17","Dedê","BVB","D",0,12],["BE-18","Alessandro Vogt","TSG","F",1,12],["BE-19","Tim Lemperle","TSG","F",0,12],["BE-20","Fynn Schenten","KOE","F",1,12],["BE-21","Jan Thielmann","KOE","M",0,12],["BE-22","Samba Konaté","RBL","F",1,12],["BE-23","Assan Ouédraogo","RBL","M",0,12],["BE-24","Conrad Harder","RBL","F",0,12],["BE-25","Aleix García","B04","M",0,12],["BE-26","Francis Onyeka","ELV","M",1,12],["BE-27","Eliesse Ben Seghir","B04","F",0,12],["BE-28","Otto Ruoppi","M05","M",1,12],["BE-29","Kacper Potulski","M05","D",0,12],["BE-30","Hugo Bolin","BMG","M",1,12],["BE-31","Jens Castrop","BMG","M",0,12],["BE-32","Tom Bischof","FCB","M",0,12],["BE-33","Aleksandar Pavlović","FCB","M",0,12],["BE-34","Nathaniel Brown","FCB","D",0,12],["BE-35","Kenan Karaman","S04","F",0,12],["BE-36","Timo Becker","S04","D",0,12],["BE-37","Dennis Seimen","VFB","G",1,12],["BE-38","Jeremy Arévalo","VFB","F",1,12],["BE-39","Mika Baur","SCP","M",1,12],["BE-40","Yildiray Bastürk","BOC","M",0,12],["BE-41","Johan Micoud","SVW","M",0,12],["BE-42","Marco Bode","SVW","F",0,12],["BE-43","Stefan Effenberg","BMG","M",0,12],["BE-44","Papiss Demba Cissé","SCF","F",0,12],["BE-45","Alexander Meier","SGE","F",0,12],["BE-46","Manfred Kaltz","HSV","D",0,12],["BE-47","Michael Zorc","BVB","M",0,12],["BE-48","Marcelo Bordon","S04","D",0,12],["BE-49","Emile Mpenza","S04","F",0,12],["BE-50","Oliver Kahn","FCB","G",0,12],["HP-01","Maycon Cardozo","FCB","F",1,13],["HP-02","Kauã Prates","BVB","D",1,13],["HP-03","Maximilian Beier","BVB","F",0,13],["HP-04","Mathis Albert","BVB","F",1,13],["HP-05","Nnamdi Collins","SGE","D",0,13],["HP-06","Hugo Larsson","SGE","M",0,13],["HP-07","Vincenzo Grifo","SCF","M",0,13],["HP-08","Alexander Rössing-Lelesiit","HSV","F",0,13],["HP-09","Luis Engelns","TSG","M",0,13],["HP-10","Bambasé Conté","TSG","F",0,13],["HP-11","Rômulo Cardoso","RBL","F",0,13],["HP-12","Andrija Maksimović","RBL","M",0,13],["HP-13","Kerim Alajbegović","B04","M",0,13],["HP-14","Ernest Poku","B04","F",0,13],["HP-15","Nadiem Amiri","M05","M",0,13],["HP-16","Lennart Karl","FCB","M",0,13],["HP-17","Joshua Kimmich","FCB","M",0,13],["HP-18","David Santos Daiber","FCB","M",1,13],["HP-19","Finn Jeltsch","VFB","D",0,13],["HP-20","Mirza Čatović","VFB","M",1,13],["PT-01","Luis Díaz","FCB","F",0,14],["PT-02","Mathis Albert","BVB","F",1,14],["PT-03","Ayodele Thomas","RBL","F",1,14],["PT-04","Montrell Culbreath","B04","F",1,14],["PT-05","Keita Kosugi","SGE","D",1,14],["PT-06","Ramon Hendriks","VFB","D",0,14],["PT-07","Yannick Eduardo","TSG","F",1,14],["PT-08","Cajetan Lenz","TSG","M",1,14],["PT-09","Sambi Lokonga","HSV","M",0,14],["PT-10","Jamal Musiala","FCB","M",0,14],["PT-11","Kennet Eichhorn","B04","M",1,14],["PT-12","Nadiem Amiri","M05","M",0,14],["PT-13","Yan Diomande","RBL","F",0,14],["PT-14","Jamie Leweling","VFB","F",0,14],["PT-15","Malik Tillman","B04","M",0,14],["PT-16","Marvin Dills","SGE","M",1,14],["PT-17","Samuele Inácio","BVB","F",1,14],["PT-18","Mertcan Ayhan","S04","D",1,14],["PT-19","Francis Onyeka","ELV","M",1,14],["PT-20","Maycon Cardozo","FCB","F",1,14],["PT-21","Fisnik Asllani","TSG","F",0,14],["PT-22","Assan Ouédraogo","RBL","M",0,14],["PT-23","Christian Kofane","B04","F",0,14],["PT-24","Love Arrhov","SGE","M",1,14],["PT-25","Saïd El Mala","KOE","F",0,14],["PT-26","Jarell Quansah","B04","D",0,14],["PT-27","Lennart Karl","FCB","M",0,14],["TF-01","Uwe Seeler","HSV","F",0,15],["TF-02","Michael Olise","FCB","F",0,15],["TF-03","Samuele Inácio","BVB","F",1,15],["KT-01","Chrislain Matsima","FCA","D",0,16],["KT-02","Felix Agu","SVW","D",0,16],["KT-03","Samuel Mbangula","SVW","F",0,16],["KT-04","Kauã Prates","BVB","D",1,16],["KT-05","Justin Lerma","BVB","M",1,16],["KT-06","Luca Reggiani","BVB","D",1,16],["KT-07","Ayoube Amaimouni-Echghouyab","SGE","F",0,16],["KT-08","Rihito Yamamoto","SCF","M",0,16],["KT-09","Oscar Højlund","SGE","M",0,16],["KT-10","Cyriaque Irié","SCF","F",0,16],["KT-11","Sambi Lokonga","HSV","M",0,16],["KT-12","Jean-Luc Dompé","HSV","F",0,16],["KT-13","Tim Lemperle","TSG","F",0,16],["KT-14","Alessandro Vogt","TSG","F",1,16],["KT-15","Saïd El Mala","KOE","F",0,16],["KT-16","Suleman Sani","RBL","F",1,16],["KT-17","Abdoul Koné","RBL","D",1,16],["KT-18","Jeremiah Mensah","B04","M",1,16],["KT-19","Malik Tillman","B04","M",0,16],["KT-20","Cassiano Kiala","FCB","D",1,16],["KT-21","Harry Kane","FCB","F",0,16],["KT-22","Michael Olise","FCB","F",0,16],["KT-23","Mirza Čatović","VFB","M",1,16],["KT-24","Noah Darvich","ELV","M",0,16],["KT-25","Ruben Müller","SCP","M",1,16],["DR-01","Justin Lerma","BVB","M",1,17],["DR-02","Samuele Inácio","BVB","F",1,17],["DR-03","Montrell Culbreath","B04","F",1,17],["DR-04","Ayodele Thomas","RBL","F",1,17],["DR-05","Kennet Eichhorn","B04","M",1,17],["UBM-01","Jens Stage","SVW","M",0,18],["UBM-02","Ramy Bensebaini","BVB","D",0,18],["UBM-03","Younes Ebnoutalib","SGE","F",0,18],["UBM-04","Fabio Baldé","HSV","F",0,18],["UBM-05","David Raum","RBL","D",0,18],["UBM-06","Tim Oermann","B04","D",1,18],["UBM-07","Shuto Machino","BMG","F",0,18],["UBM-08","Ismael Saibari","FCB","F",0,18],["UBM-09","Nikola Katić","S04","D",0,18],["UBM-10","Noah Darvich","ELV","M",0,18],["LE-01","Han-Noah Massengo","FCA","M",0,19],["LE-02","Rani Khedira","FCU","M",0,19],["LE-03","Mitchell Weiser","SVW","D",0,19],["LE-04","Maximilian Beier","BVB","F",0,19],["LE-05","Younes Ebnoutalib","SGE","F",0,19],["LE-06","Matthias Ginter","SCF","D",0,19],["LE-07","Yussuf Poulsen","HSV","F",0,19],["LE-08","Thimothée Atouba","HSV","D",0,19],["LE-09","Tim Lemperle","TSG","F",0,19],["LE-10","Lukas Podolski","KOE","F",0,19],["LE-11","Johan Bakayoko","RBL","F",0,19],["LE-12","Jarell Quansah","B04","D",0,19],["LE-13","Linus Güther","FCU","F",1,19],["LE-14","Berti Vogts","BMG","D",0,19],["LE-15","Jonathan Tah","FCB","D",0,19],["LE-16","Ebbe Sand","S04","F",0,19],["LE-17","Chris Führich","VFB","M",0,19],["LE-18","Sven Michel","SCP","F",0,19],["LE-19","Marek Mintál","FCN","F",0,19],["LE-20","Theofanis Gekas","BOC","F",0,19],["AK-01","Can Uzun","SGE","M",0,20],["AK-02","Yan Diomande","RBL","F",0,20],["AK-03","Michael Olise","FCB","F",0,20],["AK-04","Harry Kane","FCB","F",0,20],["AK-05","Ibrahim Maza","B04","M",0,20],["AK-06","Florian Wirtz","B04","M",0,20],["AK-07","Erling Haaland","BVB","F",0,20],["AK-08","Arjen Robben","FCB","F",0,20],["AK-09","Uwe Seeler","HSV","F",0,20],["AK-10","Franz Beckenbauer","FCB","D",0,20]]}
+</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const SER = D.series, CARDS = D.cards;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const count = {};      // bestätigter Stand aus der Datenbank
+const want = {};       // lokaler Wunschstand, solange gespeichert wird
+const busy = {};       // läuft gerade ein Schreibvorgang?
+let db = null, canWrite = true, loaded = false, filter = 'all';
+const rows = {}, grps = [];
+
+// Liste einmal aufbauen
+SER.forEach((s, i) => $('serie').insertAdjacentHTML('beforeend', `<option value="${i}">${esc(s)}</option>`));
+let html = '';
+SER.forEach((s, si) => {
+  const list = CARDS.filter(c => c[5] === si);
+  html += `<section class="grp" data-s="${si}"><h2>${esc(s)} <span id="g${si}">0 / ${list.length}</span></h2>` +
+    list.map(c => `<div class="row" id="r-${esc(c[0])}" data-id="${esc(c[0])}"><span class="nr">${esc(c[0])}</span>` +
+      `<span class="who"><b>${esc(c[1])}${c[4] ? '<span class="rc">RC</span>' : ''}</b><small>${esc([c[2], c[3]].filter(Boolean).join(' · '))}</small></span>` +
+      `<span class="ctr"><button class="minus" aria-label="eine weniger">−</button><span class="n">0</span><button class="plus" aria-label="eine mehr">+</button></span></div>`).join('') +
+    `</section>`;
+});
+$('list').innerHTML = html;
+CARDS.forEach(c => {
+  const el = document.getElementById('r-' + c[0]);
+  rows[c[0]] = { el, n: el.querySelector('.n'), minus: el.querySelector('.minus'), plus: el.querySelector('.plus'), card: c,
+    text: (c[0] + ' ' + c[1] + ' ' + c[2]).toLowerCase() };
+});
+document.querySelectorAll('.grp').forEach(g => grps.push({ el: g, s: +g.dataset.s }));
+
+const val = id => (id in want ? want[id] : (count[id] || 0));
+
+function paint(id) {
+  const r = rows[id], v = val(id);
+  r.n.textContent = v;
+  r.el.classList.toggle('one', v === 1);
+  r.el.classList.toggle('two', v >= 2);
+  r.minus.disabled = !loaded || !canWrite || v === 0;
+  r.plus.disabled = !loaded || !canWrite;
+}
+
+function stats() {
+  let have = 0, dup = 0;
+  const per = SER.map(() => 0);
+  CARDS.forEach(c => { const v = val(c[0]); if (v > 0) { have++; per[c[5]]++; dup += v - 1; } });
+  $('sHave').textContent = have;
+  $('sMiss').textContent = CARDS.length - have;
+  $('sDup').textContent = dup;
+  const pct = have / CARDS.length * 100;
+  $('sPct').textContent = (pct >= 99.95 || pct === 0 ? pct.toFixed(0) : pct.toFixed(1)).replace('.', ',') + ' %';
+  $('pbar').style.width = pct + '%';
+  per.forEach((h, i) => { $('g' + i).textContent = h + ' / ' + CARDS.filter(c => c[5] === i).length; });
+}
+
+function applyFilter() {
+  const q = $('q').value.trim().toLowerCase(), s = $('serie').value;
+  let shown = 0;
+  const vis = {};
+  CARDS.forEach(c => {
+    const v = val(c[0]);
+    let ok = (s === '' || +s === c[5]) && (!q || rows[c[0]].text.includes(q));
+    if (ok && filter === 'miss') ok = v === 0;
+    if (ok && filter === 'one') ok = v === 1;
+    if (ok && filter === 'dup') ok = v >= 2;
+    rows[c[0]].el.hidden = !ok;
+    if (ok) { shown++; vis[c[5]] = 1; }
+  });
+  grps.forEach(g => g.el.hidden = !vis[g.s]);
+  $('none').hidden = shown > 0;
+}
+
+function all() { CARDS.forEach(c => paint(c[0])); stats(); }
+
+// Speichern: pro Karte immer nur ein Schreibvorgang gleichzeitig
+let save = async function (id) {
+  if (busy[id] || !db) return;
+  busy[id] = true;
+  try {
+    while (id in want && want[id] !== (count[id] || 0)) {
+      const v = want[id];
+      try {
+        await db.doc('karten/' + id).set({ n: v });
+        count[id] = v;
+      } catch (e) {
+        if (e && e.code === 'invalid_argument') { canWrite = false; status('Du kannst die Sammlung hier nur ansehen, nicht ändern.'); }
+        else status('Speichern hat nicht geklappt – bitte nochmal tippen.');
+        break;
+      }
+    }
+  } finally {
+    delete want[id];
+    busy[id] = false;
+    paint(id); stats();
+  }
+};
+
+let lastUndo = null, tt = null;
+function toast(msg, undo) {
+  $('tmsg').textContent = msg;
+  lastUndo = undo;
+  $('toast').classList.add('on');
+  clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 4000);
+}
+
+function change(id, d) {
+  if (!loaded || !canWrite) return;
+  const before = val(id), v = Math.max(0, before + d);
+  if (v === before) return;
+  want[id] = v;
+  paint(id); stats();
+  if (filter !== 'all') { /* Zeile bleibt sichtbar, bis neu gefiltert wird */ }
+  toast(`${rows[id].card[1]}: ${v}×`, () => { want[id] = before; paint(id); stats(); save(id); });
+  save(id);
+}
+
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const id = b.closest('.row').dataset.id;
+  change(id, b.classList.contains('plus') ? 1 : -1);
+});
+$('undo').addEventListener('click', () => { if (lastUndo) { const u = lastUndo; lastUndo = null; u(); } $('toast').classList.remove('on'); });
+$('q').addEventListener('input', applyFilter);
+$('serie').addEventListener('change', applyFilter);
+document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+  filter = b.dataset.f;
+  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
+  applyFilter();
+}));
+
+function status(t) { $('status').textContent = t; }
+
+all(); applyFilter();
+
+
+const SB = 'https://pvdnyzrkuhnkkdnjfcia.supabase.co/rest/v1/';
+const KEY = 'sb_publishable_DiJrDa6coYXXAuLOYqJ48Q_Vp0rwL7b';
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let code = lsGet('sammelCode') || '';
+
+async function api(path, opt = {}) {
+  const h = Object.assign({ apikey: KEY, 'Content-Type': 'application/json' }, opt.headers || {});
+  if (code) h['x-sammel-code'] = code;
+  const r = await fetch(SB + path, Object.assign({}, opt, { headers: h }));
+  if (!r.ok) { const e = new Error(await r.text()); e.status = r.status; throw e; }
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+
+db = {
+  async put(id, n) {
+    await api('karten', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ id, n, updated_at: new Date().toISOString() }]) });
+  }
+};
+
+// Speichern überschreiben: REST statt Claude-Datenbank
+save = async function (id) {
+  if (busy[id]) return;
+  busy[id] = true;
+  try {
+    while (id in want && want[id] !== (count[id] || 0)) {
+      const v = want[id];
+      try { await db.put(id, v); count[id] = v; }
+      catch (e) {
+        if (e.status === 401 || e.status === 403) { canWrite = false; askCode('Der Sammel-Code stimmt nicht mehr. Bitte neu eingeben.'); }
+        else status('Speichern hat nicht geklappt – Internet prüfen und nochmal tippen.');
+        break;
+      }
+    }
+  } finally { delete want[id]; busy[id] = false; paint(id); stats(); }
+};
+
+async function load(first) {
+  try {
+    const list = await api('karten?select=id,n');
+    const seen = {};
+    list.forEach(r => { if (typeof r.n === 'number') { seen[r.id] = 1; if (!(r.id in want)) count[r.id] = r.n; } });
+    Object.keys(count).forEach(id => { if (!seen[id] && !(id in want)) delete count[id]; });
+    if (!loaded) { loaded = true; }
+    status(canWrite ? 'Gespeichert in der Datenbank · auf allen Geräten gleich' : 'Nur ansehen – zum Zählen Sammel-Code eingeben');
+    all(); if (filter !== 'all') applyFilter();
+  } catch (e) {
+    status(first ? 'Sammlung lässt sich gerade nicht laden – Internet prüfen.' : 'Keine Verbindung – zeige zuletzt geladenen Stand.');
+  }
+}
+
+// Sammel-Code (einmal pro Gerät)
+const dlg = $('codeDlg');
+function askCode(msg, isNew) {
+  $('codeMsg').textContent = msg;
+  $('codeTitle').textContent = isNew ? 'Sammel-Code festlegen' : 'Sammel-Code eingeben';
+  $('codeIn').value = '';
+  dlg.dataset.mode = isNew ? 'new' : 'enter';
+  dlg.hidden = false;
+  setTimeout(() => $('codeIn').focus(), 50);
+}
+$('codeLater').addEventListener('click', () => { dlg.hidden = true; });
+$('codeForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const c = $('codeIn').value.trim();
+  if (c.length < 4) { $('codeMsg').textContent = 'Mindestens 4 Zeichen.'; return; }
+  try {
+    if (dlg.dataset.mode === 'new') {
+      const ok = await api('rpc/set_code', { method: 'POST', body: JSON.stringify({ new_code: c }) });
+      if (!ok) { askCode('Es gibt schon einen Code. Bitte den bestehenden eingeben.'); return; }
+    } else {
+      const st = await api('rpc/code_status', { method: 'POST', body: JSON.stringify({ probe: c }) });
+      if (st !== 'ok') { $('codeMsg').textContent = 'Falscher Code – nochmal versuchen.'; return; }
+    }
+    code = c; lsSet('sammelCode', c); canWrite = true; dlg.hidden = true;
+    status('Gespeichert in der Datenbank · auf allen Geräten gleich'); all();
+  } catch (e) { $('codeMsg').textContent = 'Keine Verbindung – bitte nochmal versuchen.'; }
+});
+$('codeBtn').addEventListener('click', () => askCode('Mit dem Code darf dieses Gerät die Sammlung ändern.'));
+
+(async () => {
+  canWrite = false;
+  await load(true);
+  try {
+    const st = await api('rpc/code_status', { method: 'POST', body: JSON.stringify({ probe: code }) });
+    if (st === 'ok') canWrite = true;
+    else if (st === 'unset') askCode('Leg einmalig einen Code fest (mind. 4 Zeichen). Den gibst du auf jedem Gerät einmal ein – dann kann nur ihr eure Sammlung ändern.', true);
+    else askCode('Gib einmalig deinen Sammel-Code ein, damit dieses Gerät zählen darf.');
+  } catch (e) {}
+  status(canWrite ? 'Gespeichert in der Datenbank · auf allen Geräten gleich' : 'Nur ansehen – zum Zählen Sammel-Code eingeben');
+  all();
+  setInterval(() => { if (!document.hidden) load(false); }, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(false); });
+})();
+}
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+</body>
+</html>
