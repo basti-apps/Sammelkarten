@@ -335,7 +335,7 @@ $('codeBtn').addEventListener('click', () => askCode('Mit dem Code darf dieses G
   try {
     const st = await api('rpc/code_status', { method: 'POST', body: JSON.stringify({ probe: code }) });
     if (st === 'ok') canWrite = true;
-    else if (st === 'unset') askCode('Leg einmalig einen Code fest (mind. 4 Zeichen). Den gibst du auf jedem Gerät einmal ein – dann kann nur ihr eure Sammlung ändern.', true);
+    else if (st === 'unset') askCode('Leg einmalig einen Code fest (mind. 4 Zeichen). Den gibst du auf jedem Gerät einmal ein – so kannst nur du deine Sammlung ändern.', true);
     else askCode('Gib einmalig deinen Sammel-Code ein, damit dieses Gerät zählen darf.');
   } catch (e) {}
   status(canWrite ? 'Gespeichert in der Datenbank · auf allen Geräten gleich' : 'Nur ansehen – zum Zählen Sammel-Code eingeben');
