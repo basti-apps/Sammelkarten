@@ -1,5 +1,5 @@
 // Einfacher Offline-Cache für die App-Hülle (Daten kommen immer frisch aus der Datenbank)
-const C = 'sammelkarten-v1';
+const C = 'sammelkarten-v2';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'manifest.json', 'icon-192.png'])).then(() => self.skipWaiting()));
 });

@@ -124,6 +124,8 @@ const want = {};       // lokaler Wunschstand, solange gespeichert wird
 const busy = {};       // läuft gerade ein Schreibvorgang?
 let db = null, canWrite = true, loaded = false, filter = 'all';
 const rows = {}, grps = [];
+const CLUB = {"FCB": "Bayern München FCB FCBM", "RBL": "RB Leipzig RBL", "BVB": "Borussia Dortmund BVB", "B04": "Bayer Leverkusen B04 BAY", "SGE": "Eintracht Frankfurt SGE", "VFB": "VfB Stuttgart VFB", "HSV": "Hamburger SV HSV", "TSG": "TSG Hoffenheim TSG HOF", "SCF": "SC Freiburg SCF", "SVW": "Werder Bremen SVW", "KOE": "1. FC Köln Koeln KOE KÖL KOL", "S04": "Schalke 04 S04", "BMG": "Borussia Mönchengladbach Gladbach BMG", "M05": "Mainz 05 M05", "FCA": "FC Augsburg FCA", "FCU": "Union Berlin FCU", "SCP": "SC Paderborn SCP", "ELV": "SV Elversberg ELV", "BOC": "VfL Bochum BOC", "BSC": "Hertha BSC Berlin BSC", "FCN": "1. FC Nürnberg Club FCN", "DSC": "Arminia Bielefeld DSC", "EBS": "Eintracht Braunschweig EBS", "FCE": "Energie Cottbus FCE", "SVD": "Darmstadt 98 SVD", "SGD": "Dynamo Dresden SGD", "SGF": "Greuther Fürth SGF", "H96": "Hannover 96 H96", "FCH": "Heidenheim FCH", "FCK": "Kaiserslautern FCK", "KSC": "Karlsruher SC KSC", "KSV": "Holstein Kiel KSV", "FCM": "Magdeburg FCM", "OSN": "VfL Osnabrück OSN", "STP": "St. Pauli STP", "WOB": "VfL Wolfsburg WOB"};
+
 
 // Liste einmal aufbauen
 SER.forEach((s, i) => $('serie').insertAdjacentHTML('beforeend', `<option value="${i}">${esc(s)}</option>`));
@@ -140,7 +142,7 @@ $('list').innerHTML = html;
 CARDS.forEach(c => {
   const el = document.getElementById('r-' + c[0]);
   rows[c[0]] = { el, n: el.querySelector('.n'), minus: el.querySelector('.minus'), plus: el.querySelector('.plus'), card: c,
-    text: (c[0] + ' ' + c[1] + ' ' + c[2]).toLowerCase() };
+    text: (c[0] + ' ' + c[1] + ' ' + c[2] + ' ' + (CLUB[c[2]] || '')).toLowerCase() };
 });
 document.querySelectorAll('.grp').forEach(g => grps.push({ el: g, s: +g.dataset.s }));
 
